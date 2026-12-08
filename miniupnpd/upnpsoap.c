@@ -35,13 +35,35 @@
 #include "upnpurns.h"
 #include "upnputils.h"
 
-/* 1 if a NewRemoteHost is the wildcard (NULL, empty or "*") or an IPv4
- * address */
-static int remote_host_valid(const char * r_host)
+/* The IPv4 address of a NewRemoteHost: the wildcard (NULL, empty or "*")
+ * and an IPv4 address as they are, a domain name resolved into buf
+ * (WANIPConnection:2 2.3.17). NULL if r_host is none of these, or does
+ * not resolve. */
+static const char * remote_host_address(const char * r_host, char * buf, size_t len)
 {
 	struct in_addr addr;
-	return r_host == NULL || r_host[0] == '\0' || strcmp(r_host, "*") == 0 ||
-	       inet_pton(AF_INET, r_host, &addr) == 1;
+	struct addrinfo hints;
+	struct addrinfo * ai;
+	int err;
+
+	if (r_host == NULL || r_host[0] == '\0' || strcmp(r_host, "*") == 0 ||
+	    inet_pton(AF_INET, r_host, &addr) == 1)
+		return r_host;
+	if (!is_fqdn(r_host))
+		return NULL;
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_family = AF_INET;
+	err = getaddrinfo(r_host, NULL, &hints, &ai);
+	if (err != 0)
+	{
+		syslog(LOG_WARNING, "getaddrinfo(%s) : %s", r_host, gai_strerror(err));
+		return NULL;
+	}
+	/* take the 1st IPv4 address */
+	inet_ntop(AF_INET, &((struct sockaddr_in *)ai->ai_addr)->sin_addr, buf, len);
+	freeaddrinfo(ai);
+	syslog(LOG_INFO, "resolved '%s' to '%s'", r_host, buf);
+	return buf;
 }
 
 /* utility function */
@@ -491,7 +513,8 @@ AddPortMapping(struct upnphttp * h, const char * action, const char * ns)
 	char * int_ip, * int_port, * ext_port, * protocol, * desc;
 	char * leaseduration_str;
 	unsigned int leaseduration;
-	char * r_host;
+	const char * r_host;
+	char rhost_ip[INET_ADDRSTRLEN];
 	unsigned short iport, eport;
 
 	struct hostent *hp; /* getbyhostname() */
@@ -527,7 +550,8 @@ AddPortMapping(struct upnphttp * h, const char * action, const char * ns)
 	}
 #endif
 #endif
-	if (!remote_host_valid(r_host))
+	r_host = remote_host_address(r_host, rhost_ip, sizeof(rhost_ip));
+	if (r_host == NULL)
 	{
 		ClearNameValueList(&data);
 		SoapError(h, 402, "Invalid Args");
@@ -702,6 +726,7 @@ AddAnyPortMapping(struct upnphttp * h, const char * action, const char * ns)
 	struct NameValueParserData data;
 	const char * int_ip, * int_port, * ext_port, * protocol, * desc;
 	const char * r_host;
+	char rhost_ip[INET_ADDRSTRLEN];
 	unsigned short iport, eport;
 	const char * leaseduration_str;
 	unsigned int leaseduration;
@@ -754,7 +779,8 @@ AddAnyPortMapping(struct upnphttp * h, const char * action, const char * ns)
 	}
 #endif
 #endif
-	if (!remote_host_valid(r_host))
+	r_host = remote_host_address(r_host, rhost_ip, sizeof(rhost_ip));
+	if (r_host == NULL)
 	{
 		ClearNameValueList(&data);
 		SoapError(h, 402, "Invalid Args");

@@ -67,6 +67,15 @@ int proto_atoi(const char * protocol);
  */
 const char * proto_itoa(int proto);
 
+/*!
+ * check a fully qualified domain name: labels of letters, digits and
+ * hyphens (RFC 1035 2.3.1, RFC 1123 2.1), a last label of 2 to 63 letters,
+ * at most 253 characters without the root dot
+ * \param[in] name the name to check
+ * \return 1 if name is a fully qualified domain name, 0 if not
+ */
+int is_fqdn(const char * name);
+
 /**
  * define portability macros
  */
