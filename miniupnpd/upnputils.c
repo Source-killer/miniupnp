@@ -288,20 +288,31 @@ proto_itoa(int proto)
 int
 is_fqdn(const char * name)
 {
+	/* compiled once, kept for the life of the process */
+	static regex_t re;
+	static int compiled = 0;
 	size_t len = strlen(name);
-	regex_t re;
 	int r;
 
 	if (len > 0 && name[len - 1] == '.')
 		len--;
 	if (len > 253)
 		return 0;
-	if (regcomp(&re, "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+[a-zA-Z]{2,63}\\.?$",
-	            REG_EXTENDED | REG_NOSUB) != 0)
-		return 0;
-	r = regexec(&re, name, 0, NULL, 0);
-	regfree(&re);
-	return r == 0;
+	if (!compiled)
+	{
+		char errbuf[128];
+		r = regcomp(&re, "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+"
+		            "([a-zA-Z]{2,63}|xn--[a-zA-Z0-9-]{1,59}[a-zA-Z0-9])\\.?$",
+		            REG_EXTENDED | REG_NOSUB);
+		if (r != 0)
+		{
+			regerror(r, &re, errbuf, sizeof(errbuf));
+			syslog(LOG_ERR, "is_fqdn(): regcomp() failed: %s", errbuf);
+			return 0;
+		}
+		compiled = 1;
+	}
+	return regexec(&re, name, 0, NULL, 0) == 0;
 }
 
 #ifdef NO_STRNDUP

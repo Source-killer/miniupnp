@@ -38,19 +38,24 @@
 /* The IPv4 address of a NewRemoteHost: the wildcard (NULL, empty or "*")
  * and an IPv4 address as they are, a domain name resolved into buf
  * (WANIPConnection:2 2.3.17). NULL if r_host is none of these, or does
- * not resolve. */
+ * not resolve. The lookup blocks, as for NewInternalClient. Without
+ * SUPPORT_REMOTEHOST the backend ignores the remote host, so a name is
+ * not resolved. */
 static const char * remote_host_address(const char * r_host, char * buf, size_t len)
 {
 	struct in_addr addr;
+#ifdef SUPPORT_REMOTEHOST
 	struct addrinfo hints;
 	struct addrinfo * ai;
 	int err;
+#endif
 
 	if (r_host == NULL || r_host[0] == '\0' || strcmp(r_host, "*") == 0 ||
 	    inet_pton(AF_INET, r_host, &addr) == 1)
 		return r_host;
 	if (!is_fqdn(r_host))
 		return NULL;
+#ifdef SUPPORT_REMOTEHOST
 	memset(&hints, 0, sizeof(hints));
 	hints.ai_family = AF_INET;
 	err = getaddrinfo(r_host, NULL, &hints, &ai);
@@ -64,6 +69,11 @@ static const char * remote_host_address(const char * r_host, char * buf, size_t 
 	freeaddrinfo(ai);
 	syslog(LOG_INFO, "resolved '%s' to '%s'", r_host, buf);
 	return buf;
+#else
+	UNUSED(buf);
+	UNUSED(len);
+	return r_host;
+#endif
 }
 
 /* utility function */
