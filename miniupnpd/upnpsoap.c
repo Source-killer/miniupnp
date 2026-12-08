@@ -2042,6 +2042,12 @@ AddPinhole(struct upnphttp * h, const char * action, const char * ns)
 		struct addrinfo *ai, *p;
 		struct addrinfo hints;
 		int err;
+		struct in6_addr addr6;
+		if(inet_pton(AF_INET6, rem_host, &addr6) != 1 && !is_fqdn(rem_host))
+		{
+			SoapError(h, 402, "Invalid Args");
+			goto clear_and_exit;
+		}
 		memset(&hints, 0, sizeof(struct addrinfo));
 		hints.ai_family = AF_INET6;
 		/*hints.ai_flags = */
