@@ -35,6 +35,15 @@
 #include "upnpurns.h"
 #include "upnputils.h"
 
+/* 1 if a NewRemoteHost is the wildcard (NULL, empty or "*") or an IPv4
+ * address */
+static int remote_host_valid(const char * r_host)
+{
+	struct in_addr addr;
+	return r_host == NULL || r_host[0] == '\0' || strcmp(r_host, "*") == 0 ||
+	       inet_pton(AF_INET, r_host, &addr) == 1;
+}
+
 /* utility function */
 static int is_numeric(const char * s)
 {
@@ -518,6 +527,12 @@ AddPortMapping(struct upnphttp * h, const char * action, const char * ns)
 	}
 #endif
 #endif
+	if (!remote_host_valid(r_host))
+	{
+		ClearNameValueList(&data);
+		SoapError(h, 402, "Invalid Args");
+		return;
+	}
 
 #ifndef UPNP_STRICT
 	/* if <NewInternalClient> arg is empty, use client address
@@ -739,6 +754,12 @@ AddAnyPortMapping(struct upnphttp * h, const char * action, const char * ns)
 	}
 #endif
 #endif
+	if (!remote_host_valid(r_host))
+	{
+		ClearNameValueList(&data);
+		SoapError(h, 402, "Invalid Args");
+		return;
+	}
 
 	/* if ip not valid assume hostname and convert */
 	if (inet_pton(AF_INET, int_ip, &result_ip) <= 0)
