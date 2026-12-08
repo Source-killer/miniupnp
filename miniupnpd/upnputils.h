@@ -68,14 +68,15 @@ int proto_atoi(const char * protocol);
 const char * proto_itoa(int proto);
 
 /*!
- * check a fully qualified domain name: labels of letters, digits and
- * hyphens (RFC 1035 2.3.1, RFC 1123 2.1), a last label of 2 to 63 letters
- * or an "xn--" punycode label (RFC 3492), at most 253 characters without
- * the root dot
+ * check a host name (RFC 1123 2.1): one or more labels of letters, digits
+ * and hyphens, no hyphen first or last in a label, a last label that starts
+ * with a letter or is an "xn--" punycode label (RFC 3492), at most 253
+ * characters without the root dot. The last label rule keeps "1234" and
+ * "1.2.3", which getaddrinfo() reads as IPv4 addresses, out.
  * \param[in] name the name to check
- * \return 1 if name is a fully qualified domain name, 0 if not
+ * \return 1 if name is a host name, 0 if not
  */
-int is_fqdn(const char * name);
+int is_hostname(const char * name);
 
 /**
  * define portability macros

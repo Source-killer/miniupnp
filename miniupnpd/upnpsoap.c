@@ -36,7 +36,7 @@
 #include "upnputils.h"
 
 /* Make *r_host an IPv4 address: the wildcard (NULL, empty or "*") and an
- * IPv4 address stay as they are, a domain name is resolved into buf and
+ * IPv4 address stay as they are, a host name is resolved into buf and
  * *r_host points to buf (WANIPConnection:2 2.3.17). -1 if *r_host is none
  * of these, or does not resolve. The lookup blocks, as for NewInternalClient. Without
  * SUPPORT_REMOTEHOST the backend ignores the remote host, so a name is
@@ -53,7 +53,7 @@ static int remote_host_address(const char ** r_host, char * buf, size_t len)
 	if (*r_host == NULL || (*r_host)[0] == '\0' || strcmp(*r_host, "*") == 0 ||
 	    inet_pton(AF_INET, *r_host, &addr) == 1)
 		return 0;
-	if (!is_fqdn(*r_host))
+	if (!is_hostname(*r_host))
 		return -1;
 #ifdef SUPPORT_REMOTEHOST
 	memset(&hints, 0, sizeof(hints));

@@ -286,7 +286,7 @@ proto_itoa(int proto)
 }
 
 int
-is_fqdn(const char * name)
+is_hostname(const char * name)
 {
 	/* compiled once, kept for the life of the process */
 	static regex_t re;
@@ -301,13 +301,13 @@ is_fqdn(const char * name)
 	if (!compiled)
 	{
 		char errbuf[128];
-		r = regcomp(&re, "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)+"
-		            "([a-zA-Z]{2,63}|xn--[a-zA-Z0-9-]{1,59}[a-zA-Z0-9])\\.?$",
+		r = regcomp(&re, "^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\\.)*"
+		            "([a-zA-Z]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?|xn--[a-zA-Z0-9-]{1,59}[a-zA-Z0-9])\\.?$",
 		            REG_EXTENDED | REG_NOSUB);
 		if (r != 0)
 		{
 			regerror(r, &re, errbuf, sizeof(errbuf));
-			syslog(LOG_ERR, "is_fqdn(): regcomp() failed: %s", errbuf);
+			syslog(LOG_ERR, "is_hostname(): regcomp() failed: %s", errbuf);
 			return 0;
 		}
 		compiled = 1;
