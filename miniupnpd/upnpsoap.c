@@ -2052,7 +2052,7 @@ AddPinhole(struct upnphttp * h, const char * action, const char * ns)
 		hints.ai_family = AF_INET6;
 		/*hints.ai_flags = */
 		/* hints.ai_protocol = proto; */
-		err = getaddrinfo(rem_host, rem_port, &hints, &ai);
+		err = getaddrinfo(rem_host, NULL, &hints, &ai);
 		if(err == 0)
 		{
 			/* take the 1st IPv6 address */
