@@ -2584,6 +2584,31 @@ sections:
           - {"kind": "soap", "action": "GetExternalIPAddress", "expect": {"status": 200}}
         cleanup:
           - {"kind": "soap", "action": "DeletePortMapping", "args": {"NewRemoteHost": "", "NewExternalPort": 43125, "NewProtocol": "UDP"}}
+      - name: wanipc2-2.5.16-may-addportmapping-remote-host-name
+        ref: "WANIPC2 §2.5.16"
+        families: [ipv4]
+        builds: [igd2]
+        requires: [remote-host-name, lease-file]
+        description: A NewRemoteHost domain name is accepted and stored as its IPv4 address (WANIPC2 §2.3.17).
+        steps:
+          - {kind: soap, action: AddPortMapping, args: {<<: *add_args, NewRemoteHost: "$remote_host_name", NewExternalPort: 43126, NewInternalPort: 43126}, expect: {status: 200}}
+          - {kind: upnp-lease, match: "^UDP:43126:", wait_seconds: 3,
+             expect: {count: 1, line: {matches: "^UDP:43126:198\\.51\\.100\\.2:"}}}
+        cleanup:
+          - {kind: soap, action: DeletePortMapping, args: {NewRemoteHost: "", NewExternalPort: 43126, NewProtocol: UDP}}
+      - name: wanipc2-2.5.17-may-addanyportmapping-remote-host-name
+        ref: "WANIPC2 §2.5.17"
+        families: [ipv4]
+        builds: [igd2]
+        requires: [remote-host-name, lease-file]
+        description: A NewRemoteHost domain name is accepted and stored as its IPv4 address (WANIPC2 §2.3.17).
+        steps:
+          - {kind: soap, action: AddAnyPortMapping, args: {<<: *add_args, NewRemoteHost: "$remote_host_name", NewExternalPort: 43127, NewInternalPort: 43127},
+             expect: {status: 200, out.NewReservedPort: "43127"}}
+          - {kind: upnp-lease, match: "^UDP:43127:", wait_seconds: 3,
+             expect: {count: 1, line: {matches: "^UDP:43127:198\\.51\\.100\\.2:"}}}
+        cleanup:
+          - {kind: soap, action: DeletePortMapping, args: {NewRemoteHost: "", NewExternalPort: 43127, NewProtocol: UDP}}
       - name: wanipc2-2.5.18-must-606-keeps-mapping
         ref: "WANIPC2 §2.5.18"
         families: ["ipv4"]
