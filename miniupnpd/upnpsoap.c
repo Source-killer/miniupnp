@@ -2043,7 +2043,7 @@ AddPinhole(struct upnphttp * h, const char * action, const char * ns)
 		struct addrinfo hints;
 		int err;
 		struct in6_addr addr6;
-		if(inet_pton(AF_INET6, rem_host, &addr6) != 1 && !is_fqdn(rem_host))
+		if(inet_pton(AF_INET6, rem_host, &addr6) != 1 && !is_hostname(rem_host))
 		{
 			SoapError(h, 402, "Invalid Args");
 			goto clear_and_exit;
