@@ -2623,6 +2623,19 @@ sections:
              expect: {count: 1, line: {matches: "^UDP:43126:198\\.51\\.100\\.2:"}}}
         cleanup:
           - {kind: soap, action: DeletePortMapping, args: {NewRemoteHost: "", NewExternalPort: 43126, NewProtocol: UDP}}
+      - name: wanipc2-2.5.17-may-addanyportmapping-remote-host
+        ref: "WANIPC2 §2.5.17"
+        families: [ipv4]
+        builds: [igd2]
+        requires: [lease-file]
+        description: A specific NewRemoteHost address is accepted and stored (WANIPC2 §2.3.17).
+        steps:
+          - {kind: soap, action: AddAnyPortMapping, args: {<<: *add_args, NewRemoteHost: 198.51.100.2, NewExternalPort: 43130, NewInternalPort: 43130},
+             expect: {status: 200, out.NewReservedPort: "43130"}}
+          - {kind: upnp-lease, match: "^UDP:43130:", wait_seconds: 3,
+             expect: {count: 1, line: {matches: "^UDP:43130:198\\.51\\.100\\.2:"}}}
+        cleanup:
+          - {kind: soap, action: DeletePortMapping, args: {NewRemoteHost: "", NewExternalPort: 43130, NewProtocol: UDP}}
       - name: wanipc2-2.5.17-may-addanyportmapping-remote-host-name
         ref: "WANIPC2 §2.5.17"
         families: [ipv4]
