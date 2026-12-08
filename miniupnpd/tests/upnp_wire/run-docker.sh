@@ -51,8 +51,9 @@ LAN=upnp-wire-lan-$SLOT
 ROUTER=upnp-wire-router-$SLOT
 RUNNER=upnp-wire-runner-$SLOT
 UUID=$(sed -n 's/^uuid: //p' "$DIR/upnp-wire-cases.yaml")
-# in the router's /etc/hosts, so a NewRemoteHost name resolves without DNS
-REMOTE_HOST_NAME=remote.upnp-wire.test
+# in the router's /etc/hosts, so a RemoteHost name resolves without DNS; the root dot keeps the
+# resolver from adding a local search domain
+REMOTE_HOST_NAME=remote.upnp-wire.test.
 
 cleanup() {
   result=$?
