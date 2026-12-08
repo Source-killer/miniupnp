@@ -2366,7 +2366,6 @@ sections:
           - {"kind": "soap", "action": "DeletePortMapping", "args": {"NewRemoteHost": "", "NewExternalPort": 43229, "NewProtocol": "UDP"}}
       - name: wanipc1-2.4.16-impl-remote-host-bad
         strict_path: true
-        # spec gap: status was 200, expected 500
         ref: "WANIPC1 §2.4.16"
         families: ["ipv4"]
         description: "A malformed NewRemoteHost is refused."
@@ -2377,7 +2376,6 @@ sections:
           - {"kind": "soap", "action": "DeletePortMapping", "args": {"NewRemoteHost": "", "NewExternalPort": 43234, "NewProtocol": "UDP"}}
       - name: wanipc1-2.4.16-impl-remote-host-long
         strict_path: true
-        # spec gap: status was 200, expected 500
         ref: "WANIPC1 §2.4.16"
         families: ["ipv4"]
         description: "A malformed NewRemoteHost is refused."
@@ -2576,6 +2574,16 @@ sections:
           - {"kind": "soap", "action": "AddAnyPortMapping", "args": {"NewRemoteHost": "", "NewProtocol": "UDP", "NewInternalClient": "$client", "NewEnabled": 1, "NewPortMappingDescription": "upnp-wire", "NewLeaseDuration": 700000, "NewExternalPort": 43119, "NewInternalPort": 43119}, "expect": {"status": 500, "fault": {"one_of": [402, 601]}}}
         cleanup:
           - {"kind": "soap", "action": "DeletePortMapping", "args": {"NewRemoteHost": "", "NewExternalPort": 43119, "NewProtocol": "UDP"}}
+      - name: wanipc2-2.5.17-impl-remote-host-bad
+        ref: "WANIPC2 §2.5.17"
+        families: ["ipv4"]
+        builds: ["igd2"]
+        description: "A malformed NewRemoteHost is refused."
+        steps:
+          - {"kind": "soap", "action": "AddAnyPortMapping", "args": {"NewRemoteHost": "not an address", "NewProtocol": "UDP", "NewInternalClient": "$client", "NewEnabled": 1, "NewPortMappingDescription": "upnp-wire", "NewLeaseDuration": 3600, "NewExternalPort": 43125, "NewInternalPort": 43125}, "expect": {"status": 500, "fault": 402}}
+          - {"kind": "soap", "action": "GetExternalIPAddress", "expect": {"status": 200}}
+        cleanup:
+          - {"kind": "soap", "action": "DeletePortMapping", "args": {"NewRemoteHost": "", "NewExternalPort": 43125, "NewProtocol": "UDP"}}
       - name: wanipc2-2.5.18-must-606-keeps-mapping
         ref: "WANIPC2 §2.5.18"
         families: ["ipv4"]
