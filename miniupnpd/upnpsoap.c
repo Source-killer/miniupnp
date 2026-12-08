@@ -2068,10 +2068,8 @@ AddPinhole(struct upnphttp * h, const char * action, const char * ns)
 		{
 			syslog(LOG_WARNING, "AddPinhole : getaddrinfo(%s) : %s",
 			       rem_host, gai_strerror(err));
-#if 0
 			SoapError(h, 402, "Invalid Args");
 			goto clear_and_exit;
-#endif
 		}
 	}
 
