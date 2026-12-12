@@ -70,7 +70,7 @@ const char * proto_itoa(int proto);
 /*!
  * check a host name (RFC 1123 2.1): one or more labels of letters, digits
  * and hyphens, no hyphen first or last in a label, a last label that starts
- * with a letter or is an "xn--" punycode label (RFC 3492), at most 253
+ * with a letter, at most 253
  * characters without the root dot. The last label rule keeps "1234" and
  * "1.2.3", which getaddrinfo() reads as IPv4 addresses, out.
  * \param[in] name the name to check
